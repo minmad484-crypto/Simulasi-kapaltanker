@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Twin 3D — Simulasi Sistem Terminal Curah Cair</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">3D DIGITAL TWIN</span>
+      <h1>Simulasi Sistem Bongkar Muat Terminal Curah Cair (CPO)</h1>
+    </div>
+    <div class="header-actions">
+      <button id="btnToggleSim" class="btn btn-primary">Jeda Simulasi</button>
+      <button id="btnResetSim" class="btn btn-secondary">Reset</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="viewport-wrapper">
+      <div id="canvasContainer"></div>
+      <div class="camera-bar">
+        <span>Kamera:</span>
+        <button class="cam-btn active" data-cam="overview">Overview</button>
+        <button class="cam-btn" data-cam="jetty">Dermaga &amp; Tanker</button>
+        <button class="cam-btn" data-cam="pump">Stasiun Pompa</button>
+        <button class="cam-btn" data-cam="tanks">Tangki Timbun</button>
+      </div>
+      <div id="bottleneckBanner" class="status-banner status-ok">
+        Status Sistem: NORMAL — Aliran bongkar muat seimbang.
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="card">
+        <h2>Parameter What-If Analysis</h2>
+
+        <div class="control-group">
+          <label for="arrivalRate">
+            Laju Kedatangan Kapal (&lambda;): <strong id="valArrival">0.35</strong> kapal/jam
+          </label>
+          <input type="range" id="arrivalRate" min="0.10" max="0.90" step="0.05" value="0.35" />
+        </div>
+
+        <div class="control-group">
+          <label for="jettyPumpRate">
+            Kapasitas Pompa Dermaga (Q<sub>in</sub>): <strong id="valJettyPump">450</strong> ton/jam
+          </label>
+          <input type="range" id="jettyPumpRate" min="150" max="900" step="25" value="450" />
+        </div>
+
+        <div class="control-group">
+          <label for="distRate">
+            Laju Distribusi Keluar (Q<sub>out</sub>): <strong id="valDistRate">320</strong> ton/jam
+          </label>
+          <input type="range" id="distRate" min="100" max="800" step="20" value="320" />
+        </div>
+
+        <div class="control-group">
+          <label for="cargoPerShip">
+            Muatan per Tanker: <strong id="valCargo">2500</strong> ton
+          </label>
+          <input type="range" id="cargoPerShip" min="1000" max="5000" step="250" value="2500" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Indikator Kinerja Sistem (KPI)</h2>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <span class="kpi-label">Utilisasi Dermaga (&rho;)</span>
+            <span class="kpi-val" id="kpiRho">0.0%</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Waktu Tunggu (W<sub>q</sub>)</span>
+            <span class="kpi-val" id="kpiWq">0.00 jam</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Antrian Kapal (L<sub>q</sub>)</span>
+            <span class="kpi-val" id="kpiLq">0.00 kapal</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Level Tangki Timbun</span>
+            <span class="kpi-val" id="kpiTankPct">40.0%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Formulasi Matematis &amp; Kausalitas</h2>
+        <ul class="formula-list">
+          <li><strong>Laju Pelayanan (&mu;):</strong> &mu; = Q<sub>in</sub> / Muatan Kapal</li>
+          <li><strong>Utilisasi Dermaga:</strong> &rho; = &lambda; / &mu; (Bottleneck jika &rho; &ge; 0.85)</li>
+          <li><strong>Antrian M/M/1:</strong> L<sub>q</sub> = &rho;&sup2; / (1 &minus; &rho;), W<sub>q</sub> = L<sub>q</sub> / &lambda;</li>
+          <li><strong>Neraca Massa Tangki:</strong> dV/dt = Q<sub>in,aktif</sub> &minus; Q<sub>out</sub></li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <script src="scene3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
